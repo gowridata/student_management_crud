@@ -1,0 +1,75 @@
+import sqlite3
+
+# Database Connection
+con = sqlite3.connect("students.db")
+cur = con.cursor()
+
+# Creating Table
+cur.execute("""
+CREATE TABLE IF NOT EXISTS students(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT,
+    age INTEGER,
+    grade TEXT
+)
+""")
+
+# Add Student
+def add_student():
+    name = input("Enter Name: ")
+    age = input("Enter Age: ")
+    grade = input("Enter Grade: ")
+    cur.execute("INSERT INTO students(name, age, grade) VALUES (?, ?, ?)", (name, age, grade))
+    con.commit()
+    print("Student Added Successfully!\n")
+
+# View Students
+def view_students():
+    cur.execute("SELECT * FROM students")
+    rows = cur.fetchall()
+    for row in rows:
+        print(row)
+    print()
+
+# Update Student
+def update_student():
+    sid = input("Enter Student ID to Update: ")
+    new_name = input("Enter New Name: ")
+    new_age = input("Enter New Age: ")
+    new_grade = input("Enter New Grade: ")
+    cur.execute("UPDATE students SET name=?, age=?, grade=? WHERE id=?", 
+                (new_name, new_age, new_grade, sid))
+    con.commit()
+    print("Record Updated!\n")
+
+# Delete Student
+def delete_student():
+    sid = input("Enter Student ID to Delete: ")
+    cur.execute("DELETE FROM students WHERE id=?", (sid,))
+    con.commit()
+    print("Record Deleted!\n")
+
+# Menu
+while True:
+    print("📘 Student Management System")
+    print("1. Add Student")
+    print("2. View Students")
+    print("3. Update Student")
+    print("4. Delete Student")
+    print("5. Exit")
+
+    choice = int(input("Enter your choice: "))
+
+    if choice == 1:
+        add_student()
+    elif choice == 2:
+        view_students()
+    elif choice == 3:
+        update_student()
+    elif choice == 4:
+        delete_student()
+    elif choice == 5:
+        print("Thank you! Exiting...")
+        break
+    else:
+        print("Invalid Choice\n")
